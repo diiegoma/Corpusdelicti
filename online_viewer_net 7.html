@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <title>Corpus Delicti Escape Room</title>
+  <style>
+    :root {
+      --primary-color: #ffd700;
+      --secondary-color: #e63946;
+      --background-dark: #121212;
+      --panel-bg: #1e1e1e;
+      --question-bg: #2a2a2a;
+      --text-light: #f5f5f5;
+      --text-dark: #121212;
+      --correct-color: #4caf50;
+      --wrong-color: #e63946;
+      --highlight-color: #3498db;
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+    
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--background-dark);
+      color: var(--text-light);
+      padding: 0;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 20px auto;
+      padding: 0 20px;
+    }
+
+    .room {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 30px;
+      background: var(--panel-bg);
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      position: relative;
+    }
+
+    h1, h2 {
+      color: var(--primary-color);
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    h1 {
+      font-size: 2rem;
+      border-bottom: 2px solid var(--primary-color);
+      padding-bottom: 10px;
+    }
+
+    .room-intro {
+      text-align: center;
+      padding-bottom: 20px;
+      color: #ccc;
+      font-style: italic;
+    }
+
+    .question {
+      margin-bottom: 30px;
+      background: var(--question-bg);
+      padding: 25px;
+      border-radius: 10px;
+      border-left: 5px solid var(--primary-color);
+    }
+
+    .btn-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 12px 24px;
+      background-color: var(--primary-color);
+      color: var(--text-dark);
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      min-width: 150px;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .start-btn {
+      font-size: 1.2rem;
+      padding: 15px 40px;
+      margin-top: 20px;
+      background: linear-gradient(135deg, var(--primary-color), #ff9500);
+    }
+
+    .hint-box {
+      margin-top: 20px;
+      background-color: rgba(52, 152, 219, 0.3);
+      border-radius: 8px;
+      padding: 15px;
+      position: relative;
+    }
+
+    .hint-label {
+      background-color: var(--highlight-color);
+      position: absolute;
+      top: -10px;
+      left: 10px;
+      padding: 2px 10px;
+      border-radius: 4px;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+
+    .progress-container {
+      width: 100%;
+      background-color: #333;
+      border-radius: 10px;
+      margin: 30px 0 20px 0;
+      height: 8px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(to right, var(--primary-color), var(--highlight-color));
+      width: 20%;
+    }
+
+    .welcome-screen {
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .welcome-screen h1 {
+      font-size: 3rem;
+      margin-bottom: 30px;
+    }
+
+    .welcome-text {
+      max-width: 600px;
+      margin: 0 auto 30px auto;
+      line-height: 1.6;
+      font-size: 1.1rem;
+    }
+
+    .timer-display {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      background-color: rgba(0, 0, 0, 0.7);
+      padding: 10px 15px;
+      border-radius: 5px;
+      font-size: 1.2rem;
+      z-index: 1000;
+    }
+
+    .method-symbol {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background-color: rgba(255, 215, 0, 0.1);
+      border: 2px solid var(--primary-color);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1;
+    }
+    
+    .method-symbol::before {
+      content: "M";
+      font-size: 2.5rem;
+      color: var(--primary-color);
+      font-weight: bold;
+    }
+
+    .health-bar {
+      height: 30px;
+      background-color: #444;
+      border-radius: 15px;
+      overflow: hidden;
+      margin: 20px 0;
+      position: relative;
+    }
+    
+    .health-level {
+      height: 100%;
+      background: linear-gradient(90deg, #4caf50, #8bc34a);
+      width: 85%;
+    }
+    
+    .health-bar::after {
+      content: "Gesundheitsindex";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: white;
+      font-weight: bold;
+      text-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+    }
+
+    .character-profile {
+      background-color: #2c2c2c;
+      border-radius: 10px;
+      padding: 20px;
+      margin: 20px 0;
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+    
+    .character-avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background-color: #444;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #aaa;
+      font-size: 3rem;
+      flex-shrink: 0;
+    }
+    
+    .character-info {
+      flex-grow: 1;
+    }
+    
+    .character-name {
+      color: var(--primary-color);
+      font-size: 1.3rem;
+      margin-bottom: 5px;
+    }
+    
+    .character-role {
+      color: #bbb;
+      font-style: italic;
+      margin-bottom: 10px;
+    }
+
+    .clue-item {
+      background-color: #333;
+      border-radius: 8px;
+      padding: 15px;
+      margin: 20px 0;
+      border-left: 4px solid var(--primary-color);
+      position: relative;
+    }
+    
+    .clue-tag {
+      position: absolute;
+      top: -10px;
+      left: 15px;
+      background-color: var(--primary-color);
+      color: var(--text-dark);
+      padding: 2px 10px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+
+    .feedback {
+      padding: 12px;
+      margin-top: 15px;
+      border-radius: 6px;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .feedback.correct {
+      background-color: var(--correct-color);
+      color: white;
+    }
+
+    .feedback.incorrect {
+      background-color: var(--wrong-color);
+      color: white;
+    }
+
+    .image-placeholder {
+      width: 100%;
+      height: 200px;
+      background-color: #444;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      border-radius: 8px;
+      margin: 20px 0;
+      color: #aaa;
+    }
+    
+    .image-placeholder i {
+      font-size: 3rem;
+      margin-bottom: 10px;
+    }
+
+    /* Responsive design */
+    @media (max-width: 768px) {
+      .btn-container {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      .btn {
+        width: 100%;
+        max-width: 300px;
+      }
+      
+      .question {
+        padding: 15px;
+      }
+      
+      h1 {
+        font-size: 1.5rem;
+      }
+      
+      .character-profile {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="timer-display">30:00</div>
+
+<div class="container" id="start">
+  <div class="room">
+    <div class="method-symbol"></div>
+    <div class="welcome-screen">
+      <h1>Corpus Delicti</h1>
+      <h2>Escape Room Challenge</h2>
+      
+      <div class="image-placeholder">
+        <i>📚</i>
+        <span>Portada del libro "Corpus Delicti"</span>
+      </div>
+      
+      <div class="welcome-text">
+        <p>Willkommen im dystopischen Staat der "METHODE". Du bist gefangen im System und musst verschiedene Räume durchqueren, um deine Freiheit zurückzugewinnen. Jede Frage bringt dich näher zur Wahrheit...</p>
+        <p>In dieser Welt wird Gesundheit nicht nur gefördert, sondern erzwungen. Folge den Spuren von Mia Holl und entdecke die Geheimnisse der Methode.</p>
+      </div>
+      
+      <div class="health-bar">
+        <div class="health-level"></div>
+      </div>
+      
+      <button class="btn start-btn" onclick="showRoom('raum1')">Spiel beginnen</button>
+    </div>
+  </div>
+</div>
+
+<!-- A continuación, vamos a incluir todas las "salas" en una sola página, con anclas para navegar entre ellas -->
+
+<div class="container" id="raum1" style="display:none;">
+  <div class="room">
+    <div class="method-symbol"></div>
+    <div class="hint-box">
+      <div class="hint-label">💡 Hinweis</div>
+      <p>In diesem Raum geht es um Grundwissen zum Roman. Die Antworten findest du in den ersten Kapiteln.</p>
+    </div>
+    
+    <h1>Raum 1: Reproduktion & Anwendung</h1>
+    <div class="room-intro">
+      Du betrittst einen kühlen, sterilen Raum. An den Wänden siehst du Bilder einer perfekten Gesellschaft. Um weiterzukommen, musst du dein Wissen über die "Methode" beweisen.
+    </div>
+    
+    <div class="image-placeholder">
+      <i>🔬</i>
+      <span>Laboratorium der Methode</span>
+    </div>
+    
+    <div class="character-profile">
+      <div class="character-avatar">👩</div>
+      <div class="character-info">
+        <div class="character-name">?????</div>
+        <div class="character-role">Protagonistin</div>
+        <p>Diese Figur steht im Mittelpunkt des Romans und gerät in Konflikt mit dem System. Wer ist sie?</p>
+      </div>
+    </div>
+    
+    <div class="progress-container">
+      <div class="progress-bar"></div>
+    </div>
+    
+    <div class="question">
+      <h2>Frage 1 (AFB 1 – Reproduktion)</h2>
+      <p>Wie heißt die Hauptfigur in „Corpus Delicti"?</p>
+      <div class="btn-container">
+        <button class="btn" onclick="showRoom('raum1-richtig')">Mia Holl</button>
+        <button class="btn" onclick="showRoom('raum1-falsch')">Moritz Kramer</button>
+        <button class="btn" onclick="showRoom('raum1-falsch')">Julia Zeh</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container" id="raum1-richtig" style="display:none;">
+  <div class="room">
+    <div class="method-symbol"></div>
+    
+    <h1>Raum 1: Reproduktion & Anwendung</h1>
+    
+    <div class="feedback correct">
+      ¡Correcto! Mia Holl es la protagonista del libro.
+    </div>
+    
+    <div class="character-profile">
+      <div class="character-avatar">👩</div>
+      <div class="character-info">
+        <div class="character-name">Mia Holl</div>
+        <div class="character-role">Protagonistin</div>
+        <p>Mia Holl es una científica racional que comienza a dudar del sistema después de la muerte de su hermano.</p>
+      </div>
+    </div>
+    
+    <div class="question">
+      <h2>Frage 2 (AFB 2 – Anwendung)</h2>
+      <p>Welches Beispiel beschreibt am besten die Funktion der „Methode" im Roman?</p>
+      
+      <div class="clue-item">
+        <div class="clue-tag">ARCHIVDATEN</div>
+        <p>"Die METHODE ist kein Gesetz. Die METHODE ist ein Regelwerk. Sie zielt auf das Wohlbefinden eines jeden Bürgers ab. Sie zu befolgen ist kein Zwang, sondern eine Selbstverständlichkeit."</p>
+      </div>
+      
+      <div class="btn-container">
+        <button class="btn" onclick="showRoom('raum2')">Ein Gesundheitssystem, das alle kontrolliert</button>
+        <button class="btn" onclick="showRoom('raum1-falsch2')">Ein religiöser Geheimbund</button>
+        <button class="btn" onclick="showRoom('raum1-falsch2')">Ein sozialer Chatraum</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container" id="raum1-falsch" style="display:none;">
+  <div class="room">
+    <div class="method-symbol"></div>
+    
+    <h1>Raum 1: Reproduktion & Anwendung</h1>
+    
+    <div class="feedback incorrect">
+      Incorrecto. Intenta de nuevo.
+    </div>
+    
+    <div class="question">
+      <h2>Frage 1 (AFB 1 – Reproduktion)</h2>
+      <p>Wie heißt die Hauptfigur in „Corpus Delicti"?</p>
+      <div class="btn-container">
+        <button class="btn" onclick="showRoom('raum1-richtig')">Mia Holl</button>
+        <button class="btn" onclick="showRoom('raum1-falsch')">Moritz Kramer</button>
+        <button class="btn" onclick="showRoom('raum1-falsch')">Julia Zeh</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container" id="raum1-falsch2" style="display:none;">
+  <div class="room">
+    <div class="method-symbol"></div>
+    
+    <h1>Raum 1: Reproduktion & Anwendung</h1>
+    
+    <div class="feedback incorrect">
+      Incorrecto. Intenta de nuevo.
+    </div>
+    
+    <div class="question">
+      <h2>Frage 2 (AFB 2 – Anwendung)</h2>
+      <p>Welches Beispiel beschreibt am besten die Funktion der „Methode" im Roman?</p>
+      
+      <div class="clue-item">
+        <div class="clue-tag">ARCHIVDATEN</div>
+        <p>"Die METHODE ist kein Gesetz. Die METHODE ist ein Regelwerk. Sie zielt auf das Wohlbefinden eines jeden Bürgers ab. Sie zu befolgen ist kein Zwang, sondern eine Selbstverständlichkeit."</p>
+      </div>
+      
+      <div class="btn-container">
+        <button class="btn" onclick="showRoom('raum2')">Ein Gesundheitssystem, das alle kontrolliert</button>
+        <button class="btn" onclick="showRoom('raum1-falsch2')">Ein religiöser Geheimbund</button>
+        <button class="btn" onclick="showRoom('raum1-falsch2')">Ein sozialer Chatraum</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container" id="raum2" style="display:none;">
+  <div class="room">
+    <div class="method-symbol"></div>
+    <div class="hint-box">
+      <div class="hint-label">💡 Hinweis</div>
+      <p>Denke darüber nach, wie moderne Technologie uns überwacht. Vergleiche mit dem Überwachungssystem im Roman.</p>
+    </div>
+    
+    <h1>Raum 2: Transfer & Bewertung</h1>
+    <div class="room-intro">
+      Die Türen öffnen sich zu einem Raum voller Bildschirme. Jeder zeigt Daten – Herzfrequenz, Schlafmuster, Ernährung. Du spürst die allgegenwärtige Überwachung.
+    </div>
+    
+    <div class="image-placeholder">
+      <i>📊</i>
+      <span>Überwachungsbildschirme der Methode</span>
+    </div>
+    
+    <div class="clue-item">
+      <div class="clue-tag">GESUNDHEITSDATEI</div>
+      <p><strong>BÜRGER #45729</strong><br>
+      Schlafqualität: 82% (akzeptabel)<br>
+      Körperliche Aktivität: 94% (optimal)<br>
+      Ernährungswert: 76% (verbesserungsbedürftig)<br>
+      Medikamenteneinhaltung: 100% (optimal)<br>
+      <em>Empfehlung: Ernährungsplan überarbeiten. Follow-up in 14 Tagen.</em></p>
+    </div>
+    
+    <div class="progress-container">
+      <div class="progress-bar" style="width: 40%"></div>
+    </div>
+    
+    <div class="question">
+      <h2>Frage 3 (AFB 2 – Transfer)</h2>
+      <p>Welche heutige Technologie könnte mit der Überwachung der „Methode" vergleichbar sein?</p>
+      <div class="btn-container">
+        <button class="btn" onclick="showRoom('raum2-falsch')">Fernsehwerbung</button>
+        <button class="btn" onclick="showRoom('raum2-richtig')">Gesundheits-Tracking per App</button>
+        <button class="btn" onclick="showRoom('raum2-falsch')">Online-Shopping</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container" id="raum2-richtig" style="display:none;">
+  <div class="room">
+    <div class="method-symbol"></div>
+    
+    <h1>Raum 2: Transfer & Bewertung</h1>
+    
+    <div class="feedback correct">
+      ¡Correcto! Las apps de seguimiento de salud son similares al control de la "Methode".
+    </div>
+    
+    <div class="question">
+      <h2>Frage 4 (AFB 3 – Bewertung)</h2>
+      <p>Was denkst du: Ist Mia Holl moralisch schuldig? Wähle eine Begründung.</p>
+      
+      <div class="character-profile">
+        <div class="character-avatar">👩‍⚖️</div>
+        <div class="character-info">
+          <div class="character-name">Mia Holl</div>
+          <div class="character-role">Angeklagte</div>
+          <p>"Ich verweigere mich dem System nicht, ich stelle es nur in Frage."</p>
+        </div>
+      </div>
+      
+      <div class="btn-container">
+        <button class="btn" onclick="showRoom('raum3-falsch')">Ja, weil sie Regeln bricht</button>
+        <button class="btn" onclick="showRoom('raum3')">Nein, sie kämpft gegen ein ungerechtes System</button>
+        <button class="btn" onclick="showRoom('raum3-falsch')">Unentschieden, weil sie nicht perfekt ist</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container" id="raum2-falsch" style="display:none;">
+  <div class="room">
+    <div class="method-symbol"></div>
+    
+    <h1>Raum 2: Transfer & Bewertung</h1>
+    
+    <div class="feedback incorrect">
+      Incorrecto. Intenta de nuevo.
+    </div>
+    
+    <div class="question">
+      <h2>Frage 3 (AFB 2 – Transfer)</h2>
+      <p>Welche heutige Technologie könnte mit der Überwachung der „Methode" vergleichbar sein?</p>
+      <div class="btn-container">
+        <button class="btn" onclick="showRoom('raum2-falsch')">Fernsehwerbung</button>
+        <button class="btn" onclick="showRoom('raum2-richtig')">Gesundheits-Tracking per App</button>
+        <button class="btn" onclick="showRoom('raum2-falsch')">Online-Shopping</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container" id="raum3" style="display:none;">
+  <div class="room">
+    <div class="method-symbol"></div>
+    <div class="hint-box">
+      <div class="hint-label">💡 Hinweis</div>
+      <p>Analysiere die Beziehungen zwischen den Charakteren und ihre Motivationen im Kontext der "Methode".</p>
+    </div>
+    
+    <h1>Raum 3: Analyse & Interpretation</h1>
+    <div class="room-intro">
+      Der Raum wirkt wie ein Gerichtssaal. In der Mitte liegt ein aufgeschlagenes Buch – das "Corpus Delicti". Stimmen flüstern dir Fragmente der Geschichte zu.
+    </div>
+    
+    <div class="image-placeholder">
+      <i>⚖️</i>
+      <span>Gerichtssaal aus dem Roman</span>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0;">
+      <div class="clue-item">
+        <div class="clue-tag">HEINRICH KRAMER</div>
+        <p>"Als Vorsitzender des Gerichtshofs muss ich feststellen, dass die Angeklagte einen ungewöhnlichen Widerstand gegen die METHODE zeigt."</p>
+      </div>
+      <div class="clue-item">
+        <div class="clue-tag">MORITZ HOLL</div>
+        <p>Der Bruder von Mia Holl, der wegen eines Mordes verurteilt wurde. Nach seinem Selbstmord beginnt Mia an der Gerechtigkeit der METHODE zu zweifeln.</p>
+      </div>
+    </div>
+    
+    <div class="progress-container">
+      <div class="progress-bar" style="width: 60%"></div>
+    </div>
+    
+    <div class="question">
+      <h2>Frage 5 (AFB 2 – Analyse)</h2>
+      <p>Welche Beziehung besteht zwischen Mia Holl und ihrem Bruder Moritz?</p>
+      <div class="btn-container">
+        <button class="btn" onclick="showRoom('raum3-richtig')">Eine ambivalente Beziehung zwischen Liebe und Enttäuschung</button>
+        <button class="btn" onclick="showRoom('raum3-falsch2')">Eine rein geschäftliche Beziehung</button>
+        <button class="btn" onclick="showRoom('raum3-falsch2')">Sie haben keinen Kontakt mehr</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container" id="raum3-falsch" style="display:none;">
+  <div class="room">
+    <div class="method-symbol"></div>
+    
+    <h1>Raum 2: Transfer & Bewertung</h1>
+    
+    <div class="feedback incorrect">
+      Incorrecto. Intenta de nuevo.
+    </div>
+    
+    <div class="question">
+      <h2>Frage 4 (AFB 3 – Bewertung)</h2>
+      <p>Was denkst du: Ist Mia Holl moralisch schuldig? Wähle eine Begründung.</p>
+      
+      <div class="character-profile">
+        <div class="character-avatar">👩‍⚖️</div>
+        <div class="character-info">
+          <div class="character-name">Mia Holl</div>
+          <div class="character-role">Angeklagte</div>
+          <p>"Ich verweigere mich dem System nicht, ich stelle es nur in Frage."</p>
+        </div>
+      </div>
+      
+      <div class="btn-container">
+        <button class="btn" onclick="showRoom('raum3-falsch')">Ja, weil sie Regeln bricht</button>
+        <button class="btn" onclick="showRoom('raum3')">Nein, sie kämpft gegen ein ungerechtes System</button>
+        <button class="btn" onclick="showRoom('raum3-falsch')">Unentschieden, weil sie nicht perfekt ist</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container" id="raum3-richtig" style="display:none;">
+  <div class="room">
+    <div class="method-symbol"></div>
+    
+    <h1>Raum 3: Analyse & Interpretation</h1>
+    
+    <div class="feedback correct">
+      ¡Correcto! La relación entre Mia y Moritz es ambivalente.
+    </div>
+    
+    <div class="question">
+      <h2>Frage 6 (AFB 3 – Interpretation)</h2>
+      <p>Was symbolisiert der Titel „Corpus Delicti" im Kontext des Romans?</p>
+      
+      <div class="clue-item">
+        <div class="clue-tag">LEXIKON</div>
+        <p>Corpus Delicti (lat.): "Körper des Verbrechens" - In der Rechtswissenschaft bezeichnet es den Gegenstand oder die Tatsache, die ein Verbrechen beweist.</p>
+      </div>
+      
+      <div class="btn-container">
+        <button class="btn" onclick="showRoom('raum3-falsch3')">Nur den Tatgegenstand im Mordfall</button>
+        <button class="btn" onclick="showRoom('raum3-falsch3')">Das Gerichtsgebäude</button>
+        <button class="btn" onclick="showRoom('final')">Den menschlichen Körper als Objekt des Systems</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container" id="raum3-falsch2" style="display:none;">
+  <div class="room">
+    <div class="method-symbol"></div>
+    
+    <h1>Raum 3: Analyse & Interpretation</h1>
+    
+    <div class="feedback incorrect">
+      Incorrecto. Intenta de nuevo.
+    </div>
+    
+    <div class="question">
+      <h2>Frage 5 (AFB 2 – Analyse)</h2>
+      <p>Welche Beziehung besteht zwischen Mia Holl und ihrem Bruder Moritz?</p>
+      <div class="btn-container">
+        <button class="btn" onclick="showRoom('raum3-richtig')">Eine ambivalente Beziehung zwischen Liebe und Enttäuschung</button>
+        <button class="btn" onclick="showRoom('raum3-falsch2')">Eine rein geschäftliche Beziehung</button>
+        <button class="btn" onclick="showRoom('raum3-falsch2')">Sie haben keinen Kontakt mehr</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container" id="raum3-falsch3" style="display:none;">
+  <div class="room">
+    <div class="metho
